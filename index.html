@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Elfie Magic" />
+  <meta name="theme-color" content="#162a52" />
+  <meta name="description" content="Help Elfie leave the house each night, dodge town traffic, fly through starry clouds to Santa at the North Pole, collect squishies and rainbows, and surprise Ila and Camilla every morning!" />
+  <title>Elfie's Midnight Magic — Ila &amp; Camilla's Christmas Adventure</title>
+  <link rel="icon" type="image/png" href="assets/icon-180.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
+  <link rel="preload" as="image" href="assets/santa_workshop.jpg" />
+  <link rel="preload" as="image" href="assets/scene_1_marshmallow.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Fullscreen 60fps Game & Scene Canvas -->
+    <canvas id="game-canvas" aria-label="Elfie's Midnight Magic game canvas"></canvas>
+
+    <!-- ===== TITLE SCREEN ===== -->
+    <section id="screen-title" class="screen screen-title active" aria-label="Main Menu">
+      <div class="title-hero-bg" style="background-image: url('assets/hero_night.jpg');"></div>
+      <div class="title-vignette"></div>
+      <div class="title-snow" id="title-snow" aria-hidden="true"></div>
+
+      <header class="title-topbar">
+        <div class="top-chip-group">
+          <button id="btn-top-sound" class="icon-pill" aria-label="Toggle Sound Effects" title="Sound">
+            <span class="pill-icon" id="icon-sound">🔊</span>
+          </button>
+          <button id="btn-top-music" class="icon-pill" aria-label="Toggle Music" title="Music">
+            <span class="pill-icon" id="icon-music">🎵</span>
+          </button>
+          <button id="btn-top-voice" class="icon-pill" aria-label="Toggle Story Voice Narration" title="Story Voice">
+            <span class="pill-icon" id="icon-voice">🗣️</span>
+          </button>
+        </div>
+        <button id="btn-top-menu" class="icon-pill pill-labeled" aria-label="Open Settings and Dream Menu">
+          <span>⚙️</span>
+          <span class="pill-label">Menu</span>
+        </button>
+      </header>
+
+      <main class="title-content">
+        <div class="title-brand">
+          <div class="title-avatars" aria-hidden="true">
+            <div class="avatar-ring avatar-ila" title="Ila">
+              <img src="assets/avatar_ila.jpg" alt="Ila" />
+              <span class="avatar-tag">Ila</span>
+            </div>
+            <div class="avatar-ring avatar-elfie" title="Elfie">
+              <img src="assets/avatar_elfie.jpg" alt="Elfie" />
+              <span class="avatar-tag tag-gold">Elfie</span>
+            </div>
+            <div class="avatar-ring avatar-camilla" title="Camilla">
+              <img src="assets/avatar_camilla.jpg" alt="Camilla" />
+              <span class="avatar-tag tag-lav">Camilla</span>
+            </div>
+          </div>
+
+          <h1 class="game-title">Elfie's<br /><span class="title-accent">Midnight Magic</span></h1>
+          <p class="game-subtitle">For Ila &amp; Camilla — Fly to Santa &amp; Bring Back the Magic!</p>
+        </div>
+
+        <div class="title-actions">
+          <!-- Dream State Quick Pill directly on home screen -->
+          <div id="title-flight-card" class="flight-mode-card">
+            <div class="flight-mode-info">
+              <span id="title-mode-icon" class="mode-icon">🌙</span>
+              <div>
+                <div id="title-mode-heading" class="mode-heading">Night Flight</div>
+                <div id="title-mode-sub" class="mode-sub">Ila &amp; Camilla are sleeping — Elfie flies solo!</div>
+              </div>
+            </div>
+            <button id="btn-quick-dream" class="dream-toggle-btn" aria-pressed="false">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span id="quick-dream-label" class="toggle-label">Dream</span>
+            </button>
+          </div>
+
+          <button id="btn-play" class="btn-primary btn-glow">
+            <span>Fly to Santa!</span>
+            <span class="btn-sub" id="btn-play-sub">Level 1 · Candy Lane Crossing</span>
+          </button>
+
+          <div class="title-secondary-row">
+            <button id="btn-open-levels" class="btn-glass">
+              <span>🗺️</span>
+              <span>Levels</span>
+            </button>
+            <button id="btn-open-toybox" class="btn-glass">
+              <span>🧸</span>
+              <span>Squishies</span>
+            </button>
+            <button id="btn-open-grownups" class="btn-glass">
+              <span>⭐</span>
+              <span>Good Deeds</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===== IN-GAME FLIGHT HUD ===== -->
+    <div id="hud-flight" class="hud-flight hidden" aria-label="Flight controls and status">
+      <div class="hud-top">
+        <div class="hud-cluster hud-left">
+          <button id="btn-pause" class="hud-round-btn" aria-label="Pause Game">⏸</button>
+          <div class="hearts-bar" id="hud-hearts" aria-label="Magic hearts"></div>
+          <div id="hud-dream-badge" class="hud-dream-badge hidden">
+            <span>✨</span>
+            <span id="hud-dream-text">Dream Flight</span>
+          </div>
+        </div>
+
+        <div class="hud-progress-wrap" aria-label="Journey progress to North Pole">
+          <div class="hud-phase-row">
+            <span id="hud-level-pill" class="hud-level-pill">Level 1</span>
+            <span id="hud-zone-label" class="hud-zone-label">Leaving the House</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+            <div id="hud-progress-elf" class="progress-elf">🧝</div>
+            <div class="progress-pole">🎅</div>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <div class="hud-stat stat-squishy" title="Squishies collected">
+            <span>🍓</span>
+            <span id="hud-squishies">0</span>
+          </div>
+          <div class="hud-stat stat-gift" title="Magic Score">
+            <span>🌈</span>
+            <span id="hud-score">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom controls: hint + big thumb-friendly Magic Dash -->
+      <div class="hud-bottom">
+        <div id="hud-hint" class="hud-hint">Drag anywhere to fly · Tap Magic Dash!</div>
+        <div id="hud-flyers" class="hud-flyers" aria-label="Active flyers"></div>
+        <button id="btn-dash" class="btn-dash" aria-label="Magic Rainbow Dash">
+          <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
+            <circle class="dash-ring-bg" cx="44" cy="44" r="39" />
+            <circle id="dash-ring-fill" class="dash-ring-fill" cx="44" cy="44" r="39" />
+          </svg>
+          <span class="dash-inner">
+            <span class="dash-emoji">🌈</span>
+            <span class="dash-text">DASH</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Gentle floating toast during flight / house scenes -->
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- ===== NORTH POLE SANTA REPORT CARD ===== -->
+    <section id="screen-santa" class="screen screen-santa hidden" aria-label="Santa's North Pole Report">
+      <div class="santa-bg" style="background-image: url('assets/santa_workshop.jpg');"></div>
+      <div class="santa-vignette"></div>
+
+      <div class="santa-card">
+        <div class="santa-header">
+          <div class="santa-portrait-wrap">
+            <img src="assets/avatar_santa.jpg" alt="Santa Claus" />
+            <span class="santa-ho-badge">Ho Ho Ho!</span>
+          </div>
+          <div class="santa-intro">
+            <div class="santa-eyebrow-row">
+              <div class="santa-eyebrow" id="santa-level-label">North Pole Report · Night 1</div>
+              <button id="btn-santa-replay" class="btn-narrate" type="button" aria-label="Hear Santa read this again">
+                <span>🔊</span>
+                <span>Hear Santa</span>
+              </button>
+            </div>
+            <h2 id="santa-headline">Welcome Back, Elfie!</h2>
+            <p id="santa-speech" class="santa-speech">
+              Let's check my Nice List to see how Ila and Camilla did today!
+            </p>
+          </div>
+        </div>
+
+        <div class="santa-body-grid">
+          <!-- Flight Haul -->
+          <div class="santa-panel haul-panel">
+            <h3>Tonight's Flight Haul</h3>
+            <div class="haul-stats">
+              <div class="haul-item">
+                <span class="haul-icon">🎁</span>
+                <span class="haul-val" id="santa-gifts">0</span>
+                <span class="haul-lbl">Gifts</span>
+              </div>
+              <div class="haul-item">
+                <span class="haul-icon">🍓</span>
+                <span class="haul-val" id="santa-squishies">0</span>
+                <span class="haul-lbl">Squishies</span>
+              </div>
+              <div class="haul-item">
+                <span class="haul-icon">🌈</span>
+                <span class="haul-val" id="santa-score">0</span>
+                <span class="haul-lbl">Magic</span>
+              </div>
+            </div>
+            <div id="santa-stars-row" class="santa-stars-row" aria-label="Level stars earned"></div>
+            <div id="santa-unlock-box" class="unlock-box">
+              <span id="unlock-emoji" class="unlock-emoji">🍓</span>
+              <div>
+                <div class="unlock-tag">New Prize Unlocked!</div>
+                <div id="unlock-name" class="unlock-name">Strawberry Squishy</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nice List Check-in -->
+          <div class="santa-panel nicelist-panel">
+            <h3>Santa's Nice List Check-In</h3>
+            <p class="nicelist-sub">Tap to cheer for Ila &amp; Camilla's good deeds!</p>
+            <div id="santa-deeds-list" class="deeds-report-list"></div>
+          </div>
+        </div>
+
+        <div class="santa-footer">
+          <button id="btn-santa-home" class="btn-primary btn-glow">
+            <span>✨ Bring Magic Home!</span>
+            <span class="btn-sub">See Elfie's Morning Surprise</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MORNING HOUSE SURPRISE SCENE ===== -->
+    <section id="screen-house" class="screen screen-house hidden" aria-label="Elfie's Morning House Surprise">
+      <div class="house-hud-top">
+        <div class="house-badge">
+          <span class="house-sun">☀️</span>
+          <div>
+            <div id="house-eyebrow" class="house-eyebrow">Good Morning! · Level 1 Surprise</div>
+            <h2 id="house-title" class="house-title">Marshmallow Bubble Bath!</h2>
+          </div>
+        </div>
+        <div class="house-stars-chip">
+          <span>✨</span>
+          <span id="house-found-count">0 / 4</span>
+          <span class="found-label">Surprises Found</span>
+        </div>
+      </div>
+
+      <div id="house-caption-bar" class="house-caption-bar">
+        <p id="house-story" class="house-story">Tap around the room to discover Elfie's magic surprises for Ila &amp; Camilla!</p>
+        <div class="house-actions">
+          <button id="btn-house-narrate" class="btn-narrate" type="button" aria-label="Hear morning surprise story again">
+            <span>🔊</span>
+            <span>Hear Story</span>
+          </button>
+          <button id="btn-house-replay" class="btn-glass btn-small">↻ Replay Level</button>
+          <button id="btn-house-next" class="btn-primary btn-small">Next Night →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MODAL: SETTINGS & DREAM STATE MENU ===== -->
+    <div id="modal-menu" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="menu-title">Magic Menu &amp; Dream State</h2>
+          <button class="modal-close" data-close="modal-menu" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Dream State Section -->
+          <div class="menu-section dream-section">
+            <div class="section-head">
+              <div>
+                <h3>🌙 Dream State Adventure</h3>
+                <p class="section-desc">
+                  Normally Elfie flies alone while the girls sleep. Turn on <strong>Dream State</strong> so Ila, Camilla, or both can join Elfie inside their dreams!
+                </p>
+              </div>
+              <button id="btn-menu-dream" class="dream-toggle-btn large" aria-pressed="false">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span id="menu-dream-label" class="toggle-label">Off</span>
+              </button>
+            </div>
+
+            <div id="companion-picker" class="companion-picker">
+              <button class="companion-card" data-companion="alternate">
+                <div class="comp-dual-mini">
+                  <img src="assets/avatar_ila.jpg" alt="Ila" />
+                  <img src="assets/avatar_camilla.jpg" alt="Camilla" />
+                </div>
+                <span class="comp-name">Take Turns</span>
+                <span class="comp-note" id="alternate-next-note">Next: Ila</span>
+              </button>
+
+              <button class="companion-card" data-companion="ila">
+                <img class="comp-img" src="assets/avatar_ila.jpg" alt="Ila" />
+                <span class="comp-name">Ila</span>
+                <span class="comp-note">6 yrs · Blonde</span>
+              </button>
+
+              <button class="companion-card" data-companion="camilla">
+                <img class="comp-img" src="assets/avatar_camilla.jpg" alt="Camilla" />
+                <span class="comp-name">Camilla</span>
+                <span class="comp-note">5 yrs · Brunette</span>
+              </button>
+
+              <button class="companion-card" data-companion="both">
+                <div class="comp-dual-mini">
+                  <img src="assets/avatar_ila.jpg" alt="Ila" />
+                  <img src="assets/avatar_camilla.jpg" alt="Camilla" />
+                </div>
+                <span class="comp-name">Both Girls!</span>
+                <span class="comp-note">Ila &amp; Camilla</span>
+              </button>
+            </div>
+            <div id="dream-sleep-notice" class="dream-sleep-notice">
+              💤 Sleep Mode is ON: Ila &amp; Camilla stay tucked in bed while Elfie sneaks back to Santa!
+            </div>
+          </div>
+
+          <!-- Audio & Play Settings -->
+          <div class="menu-grid-two">
+            <div class="menu-section compact">
+              <h3>🔊 Sounds &amp; Music</h3>
+              <div class="setting-row">
+                <span>Sound Effects</span>
+                <button id="btn-menu-sound" class="chip-toggle active">On</button>
+              </div>
+              <div class="setting-row">
+                <span>Music Box Melody</span>
+                <button id="btn-menu-music" class="chip-toggle active">On</button>
+              </div>
+              <div class="setting-row">
+                <span>Story Voice (Read Aloud)</span>
+                <button id="btn-menu-narration" class="chip-toggle active">On</button>
+              </div>
+            </div>
+
+            <div class="menu-section compact">
+              <h3>📱 Quick Shortcuts</h3>
+              <div class="shortcut-row">
+                <button id="btn-menu-levels" class="btn-glass btn-small">🗺️ Pick Level</button>
+                <button id="btn-menu-grownups" class="btn-glass btn-small">⭐ Good Deeds</button>
+                <button id="btn-menu-toybox" class="btn-glass btn-small">🧸 Squishies</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: LEVEL SELECT ===== -->
+    <div id="modal-levels" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="levels-title">🗺️ Five Magical Nights</h2>
+          <button class="modal-close" data-close="modal-levels" aria-label="Close levels">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: SQUISHY & PRIZE TOY BOX ===== -->
+    <div id="modal-toybox" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="toybox-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="toybox-title">🧸 Ila &amp; Camilla's Squishy Box</h2>
+          <button class="modal-close" data-close="modal-toybox" aria-label="Close toy box">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="toybox-summary">
+            <div class="toy-stat"><span>🍓</span> <strong id="toy-total-squishies">0</strong> Squishies</div>
+            <div class="toy-stat"><span>🎁</span> <strong id="toy-total-gifts">0</strong> Gifts</div>
+            <div class="toy-stat"><span>✨</span> <strong id="toy-total-magic">0</strong> Magic</div>
+          </div>
+          <div id="toybox-grid" class="toybox-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: GROWN-UP GOOD DEEDS CORNER ===== -->
+    <div id="modal-grownups" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="grownups-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="grownups-title">⭐ Santa's Good Deeds (Parent Control)</h2>
+          <button class="modal-close" data-close="modal-grownups" aria-label="Close good deeds">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="section-desc">
+            Easy iPhone/iPad control! Toggle today's stars for <strong>Ila</strong> and <strong>Camilla</strong> so Santa reads their real Nice List report at the North Pole.
+          </p>
+          <div id="grownups-deeds-grid" class="grownups-deeds-grid"></div>
+
+          <div class="menu-section compact" style="margin-top: 14px;">
+            <div class="setting-row">
+              <div>
+                <strong>Unlock All 5 Levels</strong>
+                <div class="mini-note">Jump straight to any night or morning surprise scene!</div>
+              </div>
+              <button id="btn-unlock-all" class="chip-toggle">Off</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Reset Saved Progress</strong>
+                <div class="mini-note">Start fresh from Level 1</div>
+              </div>
+              <button id="btn-reset-progress" class="btn-glass btn-small">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: PAUSE ===== -->
+    <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card modal-narrow">
+        <div class="modal-header">
+          <h2 id="pause-title">✨ Paused</h2>
+          <button class="modal-close" id="btn-pause-resume-x" aria-label="Resume game">✕</button>
+        </div>
+        <div class="modal-body pause-actions">
+          <button id="btn-pause-resume" class="btn-primary">▶ Keep Flying!</button>
+          <button id="btn-pause-dream" class="btn-glass">🌙 Dream State &amp; Characters</button>
+          <button id="btn-pause-restart" class="btn-glass">↻ Restart Night</button>
+          <button id="btn-pause-home" class="btn-glass">🏠 Back to Title</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

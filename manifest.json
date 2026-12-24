@@ -1,0 +1,22 @@
+{
+  "name": "Elfie's Midnight Magic",
+  "short_name": "Elfie Magic",
+  "description": "A magical Christmas adventure for Ila and Camilla! Fly with Elfie past town traffic and clouds to visit Santa at the North Pole, collect squishies and rainbows, and wake up to a new morning surprise every level.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1b36",
+  "theme_color": "#162a52",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
